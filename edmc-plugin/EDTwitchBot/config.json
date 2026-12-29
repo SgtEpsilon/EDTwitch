@@ -1,0 +1,4 @@
+{
+  "botUrl": "http://LINUX-MACHINE-IP:8787",
+  "agentSecret": "same-string-as-the-bot"
+}

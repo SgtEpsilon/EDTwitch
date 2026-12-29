@@ -1,0 +1,9 @@
+{
+  "clientId": "",
+  "clientSecret": "",
+  "channel": "your_channel_name",
+  "port": 8787,
+  "agentSecret": "change-me-to-a-long-random-string",
+  "announce": { "jump": true, "dock": false, "discovery": true },
+  "timer": { "minutes": 20, "minChatLines": 5, "messages": ["o7 CMDRs! Type !commands to see what I can do."] }
+}
