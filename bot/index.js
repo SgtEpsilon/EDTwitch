@@ -5,11 +5,15 @@ import { ApiClient } from '@twurple/api';
 import { EventSubWsListener } from '@twurple/eventsub-ws';
 import cfg from './env.js';
 import * as lookup from './lookups.js';
-import { state, handle } from './game.js';
+import { state, session, handle, resetSession } from './game.js';
+import { run } from './commands.js';
+import { createStore } from './custom.js';
+import { buildData, createPublisher } from './site.js';
 
 const read = (f, fallback) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : fallback;
-const custom = read('commands.json', {});
-const save = () => fs.writeFileSync('commands.json', JSON.stringify(custom, null, 2));
+const publish = createPublisher(() => buildData(custom, cfg.channel), cfg.github);
+const custom = createStore('commands.json', () => publish());
+publish();   // catch up with anything changed while the bot was off
 
 const auth = new RefreshingAuthProvider({ clientId: cfg.clientId, clientSecret: cfg.clientSecret });
 auth.onRefresh((_id, t) => fs.writeFileSync('token.json', JSON.stringify(t, null, 2), { mode: 0o600 }));
@@ -23,37 +27,21 @@ const say = text => api.asUser(botId, ctx => ctx.chat.sendChatMessage(channel.id
 
 let hidden = false;          // !hide stops location leaks (stream snipers)
 let linesSinceTimer = 0;
-const cooldown = new Map();
 
-const where = () => hidden ? 'Location is hidden right now.'
-  : !state.system ? 'No game data yet.'
-  : `${state.system}${state.station ? `, docked at ${state.station}` : ''}`;
-
-async function run(cmd, arg, isMod) {
-  if (isMod && (cmd === '!hide' || cmd === '!show')) {
-    hidden = cmd === '!hide';
-    return `Location ${hidden ? 'hidden' : 'visible'}.`;
-  }
-  if (isMod && cmd === '!addcom') {
-    const [name, ...words] = arg.split(' ');
-    if (!name?.startsWith('!') || !words.length) return 'Usage: !addcom !name reply text';
-    custom[name.toLowerCase()] = words.join(' '); save();
-    return `Added ${name}`;
-  }
-  if (isMod && cmd === '!delcom') {
-    delete custom[arg.toLowerCase()]; save();
-    return `Removed ${arg}`;
-  }
-  if (cmd === '!ship') return state.ship ? `${state.ship}${state.shipName ? ` "${state.shipName}"` : ''}` : 'No ship data yet.';
-  if (['!system', '!factions', '!stations'].includes(cmd)) {
-    if (!arg && cmd === '!system') return where();
-    const target = arg || (hidden ? null : state.system);
-    if (!target) return `Usage: ${cmd} <system name>`;
-    return lookup[cmd.slice(1)](target);
-  }
-  if (cmd === '!commands') return ['!system', '!ship', '!factions', '!stations', ...Object.keys(custom)].join(' ');
-  return Object.hasOwn(custom, cmd) ? custom[cmd] : null;
+async function uptime() {
+  const stream = await api.streams.getStreamByUserId(channel.id);
+  if (!stream) return 'offline';
+  const mins = Math.floor((Date.now() - stream.startDate) / 60000);
+  return `${Math.floor(mins / 60)}h ${mins % 60}m`;
 }
+
+// Everything a command is allowed to use
+const context = (arg, user, isMod) => ({
+  arg, user, isMod, state, session, hidden, lookup, custom, uptime, resetSession,
+  channel: cfg.channel, siteUrl: cfg.siteUrl,
+  setHidden: v => { hidden = v; },
+  findUser: async login => (await api.users.getUserByName(login))?.displayName
+});
 
 const listener = new EventSubWsListener({ apiClient: api });
 listener.onChannelChatMessage(channel.id, botId, async msg => {
@@ -62,12 +50,8 @@ listener.onChannelChatMessage(channel.id, botId, async msg => {
   const [first, ...rest] = text.split(/\s+/);
   const cmd = first.toLowerCase();
   const isMod = msg.chatterId === channel.id || 'moderator' in msg.badges;
-  if (!isMod) {
-    if (Date.now() - (cooldown.get(cmd) || 0) < 10000) return;
-    cooldown.set(cmd, Date.now());
-  }
   try {
-    const reply = await run(cmd, rest.join(' '), isMod);
+    const reply = await run(cmd, context(rest.join(' '), msg.chatterDisplayName, isMod));
     if (reply) await say(reply);
   } catch (err) {
     console.error(err.message);

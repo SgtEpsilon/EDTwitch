@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const cfg = require('./config.json');
 const dir = cfg.journalDir || path.join(os.homedir(), 'Saved Games', 'Frontier Developments', 'Elite Dangerous');
-const WANTED = new Set(['LoadGame','Loadout','Location','FSDJump','CarrierJump','Docked','Undocked','Scan','ScanOrganic']);
+const WANTED = new Set(['LoadGame','Loadout','Location','FSDJump','CarrierJump','Docked','Undocked','Scan','ScanOrganic',
+  'Rank','Progress','Promotion','Bounty','FactionKillBond','Died']);
 
 let file = null, offset = 0, first = true, busy = false;
 
@@ -16,10 +17,10 @@ async function tick() {
   if (!end) return;
   const events = buf.subarray(0, end).toString('utf8').split('\n').filter(Boolean)
     .flatMap(l => { try { const e = JSON.parse(l); return WANTED.has(e.event) ? [e] : []; } catch { return []; } });
-  if (events.length) {
+  for (let i = 0; i < events.length; i += 200) {   // batches, so a long session isn't rejected
     const res = await fetch(cfg.botUrl, {
       method: 'POST', headers: { 'x-secret': cfg.agentSecret },
-      body: JSON.stringify({ events, live: !first })  // no announcements for old history
+      body: JSON.stringify({ events: events.slice(i, i + 200), live: !first })  // no announcements for old history
     });
     if (!res.ok) throw new Error(`Bot replied ${res.status}`);
   }

@@ -27,6 +27,30 @@
 
 Keep port 8787 on your home network only. Do not forward it on your router.
 
+## 4. Command website (GitHub Pages)
+1. Push this whole folder to a GitHub repository. `.gitignore` keeps `.env`, `token.json` and `commands.json` out of it. Never commit a filled-in `config.json`.
+2. In the repository: Settings > Pages > Source: **Deploy from a branch**, branch `main`, folder `/docs`.
+3. Put the address GitHub gives you in `SITE_URL` in `.env`. `!commands` will now link to it.
+
+**Updating the list, automatic:** create a fine-grained token at https://github.com/settings/personal-access-tokens limited to this one repository, with **Contents: Read and write**. Set `GITHUB_REPO=yourname/reponame` and `GITHUB_TOKEN` in `.env`. About 30 seconds after `!addcom`, `!editcom`, `!alias` or `!delcom`, the bot commits the new list. Pull before you next push your own changes.
+
+**Updating the list, by hand:** `npm run site`, then commit and push `docs/commands.json`.
+
+Custom command replies are shown publicly on the website (moderator-only ones are not), so don't put anything private in them.
+
 ## Commands
-- Everyone: `!system [name]`, `!ship`, `!factions [name]`, `!stations [name]`, `!commands`
-- You and mods: `!addcom !name text`, `!delcom !name`, `!hide`, `!show`
+The full list is on your website. `!help <command>` explains one in chat.
+
+### Custom commands
+- `!addcom !discord Join us: https://discord.gg/yourcode`
+- `!addcom !hug {user} hugs {target}`
+- `!addcom !fail -cd=30 Ship lost {count} times`
+- `!editcom !discord -mod` (change who can use it, the cooldown or the text)
+- `!alias !dc !discord`, `!delcom !discord`
+
+Placeholders: `{user}` `{target}` `{channel}` `{count}` `{system}` `{station}` `{ship}` `{uptime}` `{random:a|b|c}` `{roll:20}`
+
+`{system}` and `{station}` are masked while the location is hidden.
+
+## Adding a built-in command
+Add an entry to `BUILTINS` in `bot/commands.js`, then restart the bot. The website picks it up.

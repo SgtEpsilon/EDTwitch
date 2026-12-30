@@ -14,6 +14,12 @@ export default {
   channel: need('TWITCH_CHANNEL'),
   port: Number(process.env.PORT || 8787),
   agentSecret: need('AGENT_SECRET'),
+  siteUrl: process.env.SITE_URL || '',
+  github: {
+    repo: process.env.GITHUB_REPO || '',
+    token: process.env.GITHUB_TOKEN || '',
+    branch: process.env.GITHUB_BRANCH || 'main'
+  },
   announce: {
     jump: flag('ANNOUNCE_JUMP', true),
     dock: flag('ANNOUNCE_DOCK', false),
