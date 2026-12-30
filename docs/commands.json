@@ -1,0 +1,267 @@
+{
+  "channel": "",
+  "commands": [
+    {
+      "name": "!system",
+      "usage": "!system [system]",
+      "about": "Current location, or details about a system",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!factions",
+      "usage": "!factions [system]",
+      "about": "Factions and influence in a system",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!stations",
+      "usage": "!stations [system]",
+      "about": "Nearest stations in a system",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!bodies",
+      "usage": "!bodies [system]",
+      "about": "Stars, planets and landable bodies",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!value",
+      "usage": "!value [system]",
+      "about": "Estimated exploration value",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!traffic",
+      "usage": "!traffic [system]",
+      "about": "How busy a system is",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!deaths",
+      "usage": "!deaths [system]",
+      "about": "Commander deaths in a system",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!distance",
+      "usage": "!distance system [, other system]",
+      "about": "Distance from here, or between two systems (separate with a comma)",
+      "group": "Galaxy",
+      "aliases": [
+        "!dist"
+      ],
+      "mod": false
+    },
+    {
+      "name": "!sol",
+      "usage": "!sol",
+      "about": "Distance from here to Sol",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!colonia",
+      "usage": "!colonia",
+      "about": "Distance from here to Colonia",
+      "group": "Galaxy",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!ship",
+      "usage": "!ship",
+      "about": "The ship being flown",
+      "group": "Commander",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!jumprange",
+      "usage": "!jumprange",
+      "about": "Maximum jump range of this ship",
+      "group": "Commander",
+      "aliases": [
+        "!range"
+      ],
+      "mod": false
+    },
+    {
+      "name": "!rebuy",
+      "usage": "!rebuy",
+      "about": "Rebuy cost of this ship",
+      "group": "Commander",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!station",
+      "usage": "!station",
+      "about": "Where the commander is docked",
+      "group": "Commander",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!rank",
+      "usage": "!rank [combat|trade|explore|merc|exo]",
+      "about": "Pilot ranks and progress",
+      "group": "Commander",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!session",
+      "usage": "!session",
+      "about": "Totals for this session",
+      "group": "Session",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!jumps",
+      "usage": "!jumps",
+      "about": "Jumps made this session",
+      "group": "Session",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!bounties",
+      "usage": "!bounties",
+      "about": "Bounties and combat bonds this session",
+      "group": "Session",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!discoveries",
+      "usage": "!discoveries",
+      "about": "Notable worlds scanned this session",
+      "group": "Session",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!uptime",
+      "usage": "!uptime",
+      "about": "How long the stream has been live",
+      "group": "Chat",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!gametime",
+      "usage": "!gametime",
+      "about": "Current in-game date and time",
+      "group": "Chat",
+      "aliases": [
+        "!time"
+      ],
+      "mod": false
+    },
+    {
+      "name": "!roll",
+      "usage": "!roll [sides]",
+      "about": "Roll a dice (100 sides by default)",
+      "group": "Chat",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!commands",
+      "usage": "!commands",
+      "about": "Link to this list",
+      "group": "Chat",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!help",
+      "usage": "!help command",
+      "about": "What a command does",
+      "group": "Chat",
+      "aliases": [],
+      "mod": false
+    },
+    {
+      "name": "!so",
+      "usage": "!so username",
+      "about": "Shout out another streamer",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!addcom",
+      "usage": "!addcom !name [-mod] [-cd=30] reply",
+      "about": "Add a custom command",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!editcom",
+      "usage": "!editcom !name [-mod|-everyone] [-cd=30] [reply]",
+      "about": "Change a custom command",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!delcom",
+      "usage": "!delcom !name",
+      "about": "Delete a custom command or alias",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!alias",
+      "usage": "!alias !new !existing",
+      "about": "Another name for a custom command",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!hide",
+      "usage": "!hide",
+      "about": "Hide the location (stops stream sniping)",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!show",
+      "usage": "!show",
+      "about": "Show the location again",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    },
+    {
+      "name": "!resetsession",
+      "usage": "!resetsession",
+      "about": "Set session totals back to zero",
+      "group": "Moderation",
+      "aliases": [],
+      "mod": true
+    }
+  ]
+}

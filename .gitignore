@@ -1,1 +1,7 @@
 bot/.env
+bot/token.json
+bot/commands.json
+bot/commands.json.tmp
+pc-agent/config.json
+node_modules/
+__pycache__/

@@ -12,7 +12,8 @@ from edmc_data import ship_name_map
 logger = logging.getLogger(f"{appname}.{os.path.basename(os.path.dirname(__file__))}")
 
 WANTED = {"LoadGame", "Loadout", "Location", "FSDJump", "CarrierJump",
-          "Docked", "Undocked", "Scan", "ScanOrganic"}
+          "Docked", "Undocked", "Scan", "ScanOrganic",
+          "Rank", "Progress", "Promotion", "Bounty", "FactionKillBond", "Died"}
 
 outbox = queue.Queue(maxsize=200)
 cfg = {}

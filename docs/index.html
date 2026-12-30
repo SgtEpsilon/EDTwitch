@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat commands</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14181d; --line:#262d36; --text:#e6e9ee; --dim:#8b95a3; --accent:#ff8a1f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:820px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { margin:0; color:var(--accent); letter-spacing:.02em; }
+  header p { margin:4px 0 24px; color:var(--dim); }
+  input { width:100%; padding:12px 14px; font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+  input:focus { outline:2px solid var(--accent); }
+  h2 { margin:32px 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); }
+  .cmd { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:4px 16px; padding:10px 0; border-top:1px solid var(--line); }
+  .cmd button { justify-self:start; text-align:left; font:15px ui-monospace, Consolas, monospace; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; overflow-wrap:anywhere; }
+  .about { overflow-wrap:anywhere; }
+  .extra { color:var(--dim); font-size:13px; }
+  .badge { margin-left:8px; padding:1px 6px; font-size:11px; border:1px solid var(--accent); border-radius:4px; color:var(--accent); }
+  @media (max-width:560px) { .cmd { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Chat commands</h1>
+    <p>Type these in Twitch chat. Select a command to copy it.</p>
+  </header>
+  <input id="search" type="search" placeholder="Search commands" aria-label="Search commands">
+  <div id="list" aria-live="polite">Loading…</div>
+</main>
+<script>
+  // Text is only ever set with textContent: custom replies must not run as HTML
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  const list = document.getElementById('list');
+  const search = document.getElementById('search');
+  let commands = [];
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const shown = commands.filter(c => [c.usage, c.about, ...c.aliases].join(' ').toLowerCase().includes(q));
+    list.replaceChildren();
+    for (const group of new Set(shown.map(c => c.group))) {
+      list.append(el('h2', '', group));
+      for (const c of shown.filter(x => x.group === group)) {
+        const row = el('div', 'cmd');
+        const left = el('div');
+        const button = el('button', '', c.usage);
+        button.type = 'button';
+        button.onclick = async () => {
+          try { await navigator.clipboard.writeText(c.name); } catch { return; }
+          button.textContent = 'Copied!';
+          setTimeout(() => { button.textContent = c.usage; }, 900);
+        };
+        left.append(button);
+        if (c.mod) left.append(el('span', 'badge', 'mods'));
+        const right = el('div', 'about', c.about);
+        if (c.aliases.length) right.append(el('div', 'extra', 'Also: ' + c.aliases.join(', ')));
+        row.append(left, right);
+        list.append(row);
+      }
+    }
+    if (!shown.length) list.textContent = 'No commands match.';
+  }
+
+  fetch('commands.json', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      commands = data.commands;
+      if (data.channel) {
+        document.title = data.channel + ' – chat commands';
+        document.getElementById('title').textContent = data.channel + ' chat commands';
+      }
+      search.oninput = render;
+      render();
+    })
+    .catch(() => { list.textContent = "Couldn't load the command list."; });
+</script>
+</body>
+</html>
