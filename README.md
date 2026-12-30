@@ -1,4 +1,6 @@
-# Setup
+# EDTwitch
+
+A Twitch chat bot for Elite Dangerous, with journal-driven commands, custom commands and a command list website.
 
 ## 1. Twitch
 1. Make a bot account (or just use your own).
@@ -6,12 +8,23 @@
 3. Copy the Client ID and generate a Client Secret.
 
 ## 2. Linux machine (Node.js 20 or newer)
-1. Unzip, then `cd ed-twitch-bot/bot`
+1. Download or clone this repository, then `cd` into its `bot` folder.
 2. `npm install`
 3. `cp .env.example .env` and fill it in.
 4. `npm run auth` and log in as the bot account (a private browser window helps).
 5. `npm start`
 6. If the bot is a separate account, type `/mod botname` in your chat.
+
+### Keep it running with PM2
+Stop `npm start` first, then, in the `bot` folder:
+
+1. `npm install -g pm2` (add `sudo` if it says permission denied)
+2. `pm2 start ecosystem.config.cjs`
+3. `pm2 save`, then `pm2 startup` and run the command it prints, so the bot comes back after a reboot.
+
+- Logs: `pm2 logs edtwitch-bot`
+- After editing `.env` or updating the code: `pm2 restart edtwitch-bot`
+- Stop: `pm2 stop edtwitch-bot`
 
 ## 3. Gaming PC (use ONE of these, not both, or you get double announcements)
 
