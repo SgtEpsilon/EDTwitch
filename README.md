@@ -29,10 +29,12 @@ Stop `npm start` first, then, in the `bot` folder:
 ## 3. Gaming PC (use ONE of these, not both, or you get double announcements)
 
 **EDMC plugin**
-1. In EDMC: Settings > Plugins > Open (the plugins folder).
-2. Copy `edmc-plugin/EDTwitchBot` into it.
-3. Edit its `config.json`: the Linux machine's LAN IP and the same secret as the bot.
-4. Restart EDMC.
+1. In EDMC: File > Settings > Plugins > **Open Plugins Folder**.
+2. Copy the `edmc-plugin/EDTwitchBot` folder into it, so that you have `plugins/EDTwitchBot/load.py`.
+3. Restart EDMC.
+4. File > Settings > **EDTwitch Bot**: enter the Linux machine's LAN IP and the same secret as `AGENT_SECRET`. Press **Test connection**, then OK.
+
+The **EDTwitch:** line in EDMC's main window shows the result of the last send. Details are in EDMC's log.
 
 **Or the standalone script**
 1. Copy the `pc-agent` folder over, and `config.example.json` to `config.json`, then fill it in.
