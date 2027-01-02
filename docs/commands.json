@@ -85,8 +85,8 @@
     },
     {
       "name": "!ship",
-      "usage": "!ship",
-      "about": "The ship being flown",
+      "usage": "!ship [coriolis]",
+      "about": "The ship being flown, with a link to its build (EDSY or Coriolis)",
       "group": "Commander",
       "aliases": [],
       "mod": false

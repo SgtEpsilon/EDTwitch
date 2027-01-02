@@ -1,5 +1,5 @@
 // Turns journal events into current state, session totals and chat announcements
-export const state = { system: null, station: null, ship: null, shipName: null, jumpRange: null, rebuy: null, rank: {}, progress: {} };
+export const state = { system: null, station: null, ship: null, shipName: null, jumpRange: null, rebuy: null, build: null, rank: {}, progress: {} };
 
 const fresh = () => ({ jumps: 0, ly: 0, bounties: 0, bonds: 0, samples: 0, deaths: 0, discoveries: [] });
 export const session = fresh();
@@ -21,6 +21,12 @@ export function handle(e) {
     case 'LoadGame':
     case 'Loadout': {
       const ship = e.Ship_Localised || e.Ship;
+      // Build links need the whole Loadout, with the game's own ship name (e.g. krait_mkii)
+      const { ShipSymbol, Ship_Localised, ...raw } = e;
+      const symbol = ShipSymbol || e.Ship;
+      if (e.event === 'Loadout' && e.Modules) state.build = { ...raw, Ship: symbol };
+      else if (state.build && symbol && (symbol.toLowerCase() !== state.build.Ship.toLowerCase()
+        || (e.ShipID !== undefined && e.ShipID !== state.build.ShipID))) state.build = null;   // changed ship
       if (ship) {
         if (ship !== state.ship) { state.jumpRange = null; state.rebuy = null; }
         state.ship = ship;

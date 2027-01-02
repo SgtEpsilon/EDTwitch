@@ -63,9 +63,11 @@ The full list is on your website. `!help <command>` explains one in chat.
 - `!editcom !discord -mod` (change who can use it, the cooldown or the text)
 - `!alias !dc !discord`, `!delcom !discord`
 
+See [customcommand.md](customcommand.md) for every placeholder and a template for writing your own.
+
 Placeholders: `{user}` `{target}` `{channel}` `{count}` `{system}` `{station}` `{ship}` `{uptime}` `{random:a|b|c}` `{roll:20}`
 
 `{system}` and `{station}` are masked while the location is hidden.
 
 ## Adding a built-in command
-Add an entry to `BUILTINS` in `bot/commands.js`, then restart the bot. The website picks it up.
+Add an entry to `bot/mycommands.js` (see [customcommand.md](customcommand.md)), then restart the bot. The website picks it up.

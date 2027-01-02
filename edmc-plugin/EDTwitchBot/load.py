@@ -22,7 +22,7 @@ from edmc_data import ship_name_map
 
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
 DISPLAY_NAME = 'EDTwitch Bot'
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 KEY_URL, KEY_SECRET = 'edtwitch_url', 'edtwitch_secret'
 DEFAULT_PORT = 8787
 STATUS_EVENT = '<<EDTwitchStatus>>'
@@ -41,6 +41,7 @@ class This:
         self.outbox: queue.Queue[tuple | None] = queue.Queue(maxsize=200)
         self.worker: threading.Thread | None = None
         self.ranks: dict[str, dict] = {}  # latest Rank / Progress, replayed in case the bot restarts
+        self.loadout: dict | None = None  # latest full Loadout, for build links
         self.status = ''
         self.parent: tk.Misc | None = None
         self.value: tk.Label | None = None
@@ -161,7 +162,10 @@ def _prepare(entry: dict) -> dict:
     event = dict(entry)
     name = event.get('event')
     if event.get('Ship'):
+        event.setdefault('ShipSymbol', event['Ship'])  # build sites need the game's own name
         event['Ship'] = event.get('Ship_Localised') or ship_name_map.get(str(event['Ship']).lower(), event['Ship'])
+    if name == 'Loadout' and event.get('Modules'):
+        this.loadout = event
     if name in ('Rank', 'Progress'):
         this.ranks[name] = event
     elif name == 'Promotion':
@@ -231,6 +235,8 @@ def journal_entry(cmdr: str, is_beta: bool, system: str, station: str, entry: di
     if state.get('ShipType'):
         snapshot.append(_prepare({'event': 'Loadout', 'Ship': state['ShipType'], 'ShipName': state.get('ShipName'),
                                   'MaxJumpRange': state.get('MaxJumpRange'), 'Rebuy': state.get('Rebuy')}))
+        if this.loadout and str(this.loadout['ShipSymbol']).lower() == str(state['ShipType']).lower():
+            snapshot.append(this.loadout)
     if snapshot:
         _send(snapshot, False)
     _send([_prepare(entry)], True)
