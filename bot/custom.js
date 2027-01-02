@@ -77,7 +77,7 @@ export function createStore(file, onChange = () => {}) {
   };
 }
 
-// {user} {target} {channel} {count} {system} {station} {ship} {uptime} {random:a|b|c} {roll:100}
+// Placeholders are listed in customcommand.md
 export async function fill(text, vars) {
   const uptime = text.includes('{uptime}') ? await vars.uptime() : '';
   // A single pass, so whatever a viewer types is never expanded a second time
@@ -85,6 +85,6 @@ export async function fill(text, vars) {
     if (key === 'random' && arg) { const o = arg.split('|'); return o[Math.floor(Math.random() * o.length)]; }
     if (key === 'roll') return 1 + Math.floor(Math.random() * (Number(arg) || 100));
     if (key === 'uptime') return uptime;
-    return ['user', 'target', 'channel', 'count', 'system', 'station', 'ship'].includes(key) ? vars[key] : whole;
+    return Object.hasOwn(vars, key) ? vars[key] : whole;
   });
 }

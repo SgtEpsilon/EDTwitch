@@ -1,6 +1,8 @@
 // Every built-in command lives here. The website is generated from this list,
 // so a new entry shows up in chat and on the site without any other changes.
 import { fill, normalise } from './custom.js';
+import { buildLink } from './builds.js';
+import { MY_COMMANDS } from './mycommands.js';
 
 const num = n => Math.round(n).toLocaleString('en-GB');
 const HIDDEN = 'Location is hidden right now.';
@@ -57,8 +59,15 @@ export const BUILTINS = [
   { name: '!sol', about: 'Distance from here to Sol', group: 'Galaxy', run: c => fromHere(c, 'Sol') },
   { name: '!colonia', about: 'Distance from here to Colonia', group: 'Galaxy', run: c => fromHere(c, 'Colonia') },
 
-  { name: '!ship', about: 'The ship being flown', group: 'Commander',
-    run: c => c.state.ship ? `${c.state.ship}${c.state.shipName ? ` "${c.state.shipName}"` : ''}` : 'No ship data yet.' },
+  { name: '!ship', usage: '!ship [coriolis]', about: 'The ship being flown, with a link to its build (EDSY or Coriolis)', group: 'Commander',
+    run: async c => {
+      if (!c.state.ship) return 'No ship data yet.';
+      const ship = `${c.state.ship}${c.state.shipName ? ` "${c.state.shipName}"` : ''}`;
+      if (!c.state.build) return ship;
+      const site = c.arg.toLowerCase() === 'coriolis' ? 'Coriolis' : 'EDSY';
+      const link = await buildLink(c.state.build, site);
+      return link ? `${ship} - ${site}: ${link}` : `${ship} (build link unavailable, try again shortly)`;
+    } },
   { name: '!jumprange', aliases: ['!range'], about: 'Maximum jump range of this ship', group: 'Commander',
     run: c => c.state.jumpRange ? `Max jump range: ${c.state.jumpRange.toFixed(2)} ly` : 'No jump range data yet.' },
   { name: '!rebuy', about: 'Rebuy cost of this ship', group: 'Commander',
@@ -136,6 +145,17 @@ export const BUILTINS = [
     run: c => { c.resetSession(); return 'Session totals reset.'; } }
 ];
 
+// Your own commands from mycommands.js
+const taken = new Set(BUILTINS.flatMap(b => [b.name, ...(b.aliases || [])]));
+for (const c of MY_COMMANDS) {
+  for (const n of [c.name, ...(c.aliases || [])]) {
+    if (!/^![a-z0-9_]+$/.test(n)) throw new Error(`mycommands.js: "${n}" must be ! then lower case letters, numbers or _`);
+    if (taken.has(n)) throw new Error(`mycommands.js: ${n} is already a command`);
+    taken.add(n);
+  }
+  BUILTINS.push({ about: 'No description', group: 'Extra', ...c });
+}
+
 const byName = new Map(BUILTINS.flatMap(b => [b.name, ...(b.aliases || [])].map(n => [n, b])));
 export const RESERVED = new Set(byName.keys());
 const find = name => byName.get(name);
@@ -166,6 +186,14 @@ export async function run(cmd, ctx) {
     system: ctx.hidden ? 'a hidden location' : ctx.state.system || 'an unknown system',
     station: ctx.hidden ? 'a hidden station' : ctx.state.station || 'no station',
     ship: ctx.state.ship || 'an unknown ship',
+    shipname: ctx.state.shipName || 'an unnamed ship',
+    jumprange: ctx.state.jumpRange ? ctx.state.jumpRange.toFixed(2) : 'unknown',
+    rebuy: ctx.state.rebuy ? num(ctx.state.rebuy) : 'unknown',
+    jumps: ctx.session.jumps,
+    ly: num(ctx.session.ly),
+    bounties: num(ctx.session.bounties),
+    bonds: num(ctx.session.bonds),
+    deaths: ctx.session.deaths,
     uptime: ctx.uptime
   });
 }
